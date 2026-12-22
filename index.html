@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>hoophistory · NBA Trade Trees</title>
+<meta name="theme-color" content="#fafaf7"><meta name="description" content="Meet the NBA’s daily scoring leaders and follow the trades and draft picks that shaped their careers.">
+<link rel="canonical" href="https://ads303.github.io/hoophistory/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hoophistory">
+<meta property="og:title" content="hoophistory · NBA Trade Trees">
+<meta property="og:description" content="How did your favorite player get to your team? Follow the trades and draft picks, explore career timelines, and connect players across eras.">
+<meta property="og:url" content="https://ads303.github.io/hoophistory/">
+<meta property="og:image" content="https://ads303.github.io/hoophistory/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jayson Tatum beside the hoophistory logo and the words “Trace NBA trade trees.”">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="hoophistory · NBA Trade Trees">
+<meta name="twitter:description" content="Follow the trades and draft picks that brought your favorite players to your team.">
+<meta name="twitter:image" content="https://ads303.github.io/hoophistory/share.png">
+<meta name="twitter:image:alt" content="Jayson Tatum beside the hoophistory logo and the words “Trace NBA trade trees.”">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20stroke%3D%22%23086948%22%20stroke-width%3D%222.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Ccircle%20cx%3D%2224%22%20cy%3D%229%22%20r%3D%228.3%22%20fill%3D%22%23086948%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M15.8%209h16.4M24%201v16M18.2%203.4q6%205.6%200%2011.2m11.6-11.2q-6%205.6%200%2011.2%22%20stroke%3D%22%23fcfcf9%22%20stroke-width%3D%221.15%22%2F%3E%0A%3Cpath%20d%3D%22M3%2020h42%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M7.5%2020%2013%2033v8m27.5-21L35%2033v8M24%2020v21M13%2034l11-8%2011%208%22%2F%3E%0A%3Cg%20fill%3D%22%23086948%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2242%22%20r%3D%223.8%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2242%22%20r%3D%223.8%22%2F%3E%3Ccircle%20cx%3D%2235%22%20cy%3D%2242%22%20r%3D%223.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=hoophistory-1">
+<script defer src="archive.js"></script><script defer src="model.js"></script><script defer src="scores.js?v=hoophistory-1"></script><script defer src="home.js?v=hoophistory-1"></script><script defer src="app.js?v=hoophistory-1"></script>
+</head><body>
+<header>
+<button id="home" aria-label="hoophistory home">
+<svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#086948" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="24" cy="9" r="8.3" fill="#086948" stroke="none"/><path d="M15.8 9h16.4M24 1v16M18.2 3.4q6 5.6 0 11.2m11.6-11.2q-6 5.6 0 11.2" stroke="#fcfcf9" stroke-width="1.15"/>
+<path d="M3 20h42" stroke-width="4"/><path d="M7.5 20 13 33v8m27.5-21L35 33v8M24 20v21M13 34l11-8 11 8"/>
+<g fill="#086948" stroke="none"><circle cx="13" cy="42" r="3.8"/><circle cx="24" cy="42" r="3.8"/><circle cx="35" cy="42" r="3.8"/></g></svg>
+<span>hoophistory</span></button>
+<div id="finder"><div class="searchbox"><label for="query" data-icon="search"></label><input id="query" placeholder="Search players or draft picks" autocomplete="off" aria-label="Search players or draft picks" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" spellcheck="false"><kbd>/</kbd><button id="clear" aria-label="Close search" data-icon="close" hidden></button></div><div id="suggestions" hidden></div></div>
+<nav><button id="surprise" title="Random player" aria-label="Random player"><i data-icon="shuffle"></i><span>Random</span></button><button id="searchMobile" data-icon="search" aria-label="Search"></button><button aria-label="Saved" id="saved"><i data-icon="bookmark"></i><span>Saved</span></button><button aria-label="Guide" id="about"><i data-icon="help"></i><span>Guide</span></button></nav>
+</header>
+<main>
+<div id="opening" class="limit" role="status">
+ <span>Loading hoophistory…</span>
+ <a href="">Reload</a>
+</div>
+<section id="landing" class="limit" hidden aria-label="hoophistory home">
+ <div class="homeLabel">
+  <h1 id="dailyTitle">Daily scoring leaders</h1>
+  <div class="dayNav" aria-label="Game day" role="group">
+   <button type="button" id="toLatest" hidden>Latest</button>
+   <button id="prevGame" class="dayStep" aria-label="Previous game day" title="Previous game day" data-icon="back" disabled></button>
+   <time id="gameDate"></time>
+   <button id="nextGame" class="dayStep" aria-label="Next game day" title="Next game day" data-icon="next" disabled></button>
+  </div>
+ </div>
+ <div id="dailyBoard" aria-live="polite" aria-atomic="true"></div>
+ <div id="dailyStatus" role="status" hidden></div>
+ <section class="homeBlock" aria-label="Featured trade paths">
+  <div class="homeLabel"><h2>Featured trade paths</h2><button id="mixPaths" class="homeText"><i data-icon="shuffle"></i>Shuffle</button></div>
+  <div id="pathList"></div>
+ </section>
+ <section class="homeBlock" id="homeRecent" hidden><div class="homeLabel"><h2>Recently viewed</h2></div><div id="recentList"></div></section>
+ <footer id="homeFooter"><span>NBA scoring data from <a id="scoreSource" target="_blank" rel="noopener noreferrer" href="https://www.espn.com/nba/scoreboard">ESPN</a></span><button data-guide="1">Site guide</button></footer>
+</section>
+<div id="explorer" hidden>
+<section id="profile" aria-label="Selected player"><div class="limit">
+<div id="playerBio"></div><div id="heroPhoto" aria-hidden="true"></div>
+<div id="actions"><button id="bookmark" class="toolicon" data-icon="bookmark" title="Save player" aria-label="Save player"></button><button id="share" class="toolicon" data-icon="share" title="Copy link" aria-label="Copy link"></button></div></div></section>
+<div id="toolbar"><div class="limit">
+<div class="segment"><button id="tree" class="on"><i data-icon="tree"></i>Trade tree</button><button id="timeline"><i data-icon="timeline"></i>Timeline</button></div>
+<div class="righttools">
+<button id="connections" aria-label="Connections" title="Find connections" data-connect="current"><i data-icon="people"></i><span>Connections</span></button>
+<div class="popbox"><button id="direction" aria-controls="directions" aria-expanded="false"><i data-icon="rewind"></i><span>Trace back</span><i data-icon="down"></i></button><div id="directions" class="pop" hidden>
+<button data-dir="back"><strong>Trace back</strong><small>What did the team give up?</small></button><button data-dir="forward"><strong>Trace forward</strong><small>What did the team get back?</small></button>
+<button id="pickMode"><strong>Pick history</strong><small>Who owned the draft pick?</small></button></div></div>
+</div></div></div>
+<div class="limit" id="content"><section id="canvas" aria-label="Interactive trade tree"><div id="stage"></div></section>
+<section id="ledger" aria-label="Player timeline" hidden></section></div>
+</div>
+</main>
+<div id="shade" hidden></div><dialog id="details" aria-labelledby="paneltitle"></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
