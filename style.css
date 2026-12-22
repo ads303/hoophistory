@@ -255,7 +255,7 @@ em{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55;di
  #content{padding-bottom:44px}
 }
 @media(max-width:380px){
- nav{gap:4px}#surprise{display:none}
+ nav{gap:4px}
  .segment{gap:12px}.righttools{gap:7px}#direction{padding:0 8px;font-size:12px}
  .fan .chip b{max-width:65px;font-size:14px}
  .fan .chip small{font-size:12px;max-width:70px;letter-spacing:-.4px}
@@ -569,3 +569,5 @@ button,.filterMenu select{touch-action:manipulation}
 @media(max-width:330px){
  #home{font-size:20px}nav button{min-width:35px}
 }
+
+@media(min-width:761px) and (max-width:810px){.searchbox kbd{display:none}}
