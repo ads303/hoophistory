@@ -29,18 +29,19 @@ const dailyHome=(()=>{
   const line=[key,...Scoring.stats.filter(k=>k!==key)].map(k=>scoreLine(row[k],categories[k][1])).join('');
   const tm=Scoring.code(row.tm),player=Scoring.match(row.name,row.tm);
   const name=player?.name||row.name,parts=name.trim().split(' '),first=parts.length>1?parts.shift():'',last=parts.join(' ');
-  const accent=clubColors[tm]||'#086948',length=Math.max(7,first.length,last.length);
-  const longestWord=Math.max(7,...name.split(/[\s-]+/).map(part=>part.length));
+  const accent=clubColors[tm]||'#086948',letters=name.trim().length;
+  const longestWord=Math.max(7,first.length,last.length);
+  const wrapLast=last.length>13&&/[\s-]/.test(last);
   const url='https://www.espn.com/nba/boxscore/_/gameId/'+row.game;
   const result=Number.isInteger(row.score)&&Number.isInteger(row.against)?esc(row.tm)+' '+row.score+' – '+esc(row.opp)+' '+row.against:'Box score';
   const art=player?portrait(player,true):badge(tm);
   const accentAbove=/[\u0300-\u030c]/.test(last.normalize('NFD'));
-  const title='<span>'+esc(first)+'</span><span'+(accentAbove?' class="withAccent"':'')+'>'+esc(last)+'</span>';
+  const title='<span>'+esc(first)+'</span> <span'+(accentAbove?' class="withAccent"':'')+'>'+esc(last)+'</span>';
   const action=player?'data-select="'+player.id+'"':'data-find="1" data-name="'+esc(row.name)+'"';
-  return '<article class="leader" style="--club:'+accent+';--longest:'+length+';--word:'+longestWord+'">'+
+  return '<article class="leader" style="--club:'+accent+';--letters:'+letters+';--word:'+longestWord+'">'+
    '<div class="leaderArt" aria-hidden="true"><div class="court"></div><div class="heroHalftone"></div>'+art+'</div>'+
    '<div class="leadCopy"><div class="leadTeam">'+badge(tm)+'<span>'+esc(team(tm))+'</span></div>'+
-   '<h3>'+(player?'<button '+action+' aria-label="'+esc(name)+' trade tree">'+title+'</button>':title)+'</h3>'+
+   '<h3'+(wrapLast?' class="wrapLast"':'')+'>'+(player?'<button '+action+' aria-label="'+esc(name)+' trade tree">'+title+'</button>':title)+'</h3>'+
    '<div class="lineScore">'+line+'</div>'+
    '<a class="matchup" href="'+url+'" aria-label="Box score on ESPN, '+result+'" target="_blank" rel="noopener noreferrer">'+result+'</a>'+
    '<div class="leadActions"><button class="leadTree" '+action+'>'+icon(player?'tree':'search',17)+(player?'Trade tree':'Find a player')+'</button>'+

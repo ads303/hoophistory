@@ -406,7 +406,9 @@ button,.filterMenu select{touch-action:manipulation}
 }
 
 /* Home */
-#landing{padding:clamp(24px,3.2vw,44px) 0 20px}
+#landing{padding:clamp(20px,2.4vw,32px) 0 20px}
+#landing>.homeLabel{margin-bottom:14px}
+#dailyStatus+.homeBlock{margin-top:24px}
 .homeLabel,.dayNav,.dayStep,.leadTeam,.leadActions,.leadActions button,.homeText,.featuredPath,.lineScore,.lineScore>span,#homeFooter,#recentList button{display:flex;align-items:center}
 .homeLabel,#homeFooter{justify-content:space-between;gap:14px}
 .homeLabel{margin-bottom:20px}
@@ -423,37 +425,38 @@ button,.filterMenu select{touch-action:manipulation}
 #toLatest{margin-right:9px}
 .homeText{gap:7px}.homeText svg{width:17px}
 #toLatest:hover,.homeText:hover,#dailyStatus button:hover,.leadLine:hover,#homeFooter button:hover{text-decoration:underline;text-underline-offset:4px}
-#dailyBoard{display:grid;gap:28px;transition:opacity .2s}
-.leaderPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;min-width:0}
+#dailyBoard{display:grid;gap:16px;transition:opacity .2s}
+.leaderPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;min-width:0}
 .leaderPair>h2{grid-column:1/-1;margin:0;font:700 19px/1.2 var(--serif);letter-spacing:-.035em}
 .leader{--accent:var(--club);position:relative;isolation:isolate;overflow:hidden;border-radius:18px;container-type:inline-size;background:linear-gradient(110deg,#f1f2ed -10%,color-mix(in srgb,var(--club) 8%,var(--paper)) 58%,color-mix(in srgb,var(--club) 19%,var(--paper)))}
-.leadCopy{padding:5.8cqw 5.8cqw 6cqw;width:60%;pointer-events:none}
+/* Compact daily leaders. Wide cards share one line for the stats and final score. */
+.leadCopy{display:grid;grid-template-columns:max-content 1fr;align-items:center;column-gap:3cqw;padding:13px 0 13px 4cqw;width:67%;pointer-events:none}
+.leadTeam,.leader h3,.leadActions{grid-column:1/-1}
 .leadCopy button,.leadCopy a{pointer-events:auto}
 .leader h3 button:after{content:"";position:absolute;inset:0}
 .leadActions button,.leadCopy .matchup{position:relative}
 .leadLine svg{display:none}
-.leader h3 .withAccent{padding-top:.14em}
-.leadTeam{font-size:clamp(12px,2.45cqw,14px);font-weight:700;letter-spacing:.055em;text-transform:uppercase;gap:9px;white-space:nowrap}
-.leadTeam .badge{height:28px;width:28px}
-.leader h3,.leader h3 button{margin:0;font:400 clamp(20px,calc(88cqw / var(--longest)),11.8cqw)/1.065 var(--title);letter-spacing:-.023em;text-align:left;text-transform:uppercase}
-.leader h3{margin:3.2cqw 0 3.9cqw;display:flex;align-items:center;height:25.14cqw}
-.leader h3 span{display:block}.leader h3 button{transition:color .16s}
+.leadTeam{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;gap:7px;white-space:nowrap;line-height:1.15}
+.leadTeam .badge{height:21px;width:21px}
+.leader h3,.leader h3 button{margin:0;font:400 min(7cqw,calc(116cqw / var(--letters)))/1.1 var(--title);letter-spacing:-.023em;text-align:left;text-transform:uppercase;white-space:nowrap}
+.leader h3{display:flex;align-items:center;height:7.9cqw;margin:5px 0 8px}
+.leader h3 button{transition:color .16s}
 .leaderArt{position:absolute;z-index:-1;inset:0;pointer-events:none;overflow:hidden}
-.leaderArt .court{left:48%;width:65%;bottom:auto;top:25%;background:color-mix(in srgb,var(--club) 9%,transparent)}
+.leaderArt .court{left:58%;width:48%;bottom:auto;top:14%;background:color-mix(in srgb,var(--club) 9%,transparent)}
 .leaderArt .heroHalftone{inset:0 -30% -15% 24%;opacity:.31;mask-image:radial-gradient(ellipse 57% 58% at 56% 60%,black,transparent)}
-.leaderArt .portrait{position:absolute;bottom:0;left:48%;width:52%;height:100%;border-radius:0;background:none;overflow:visible;mask-image:linear-gradient(90deg,transparent,black 13%)}
-.leaderArt .portrait img{left:59%;height:auto;width:151%;max-width:none;max-height:89%;object-position:center bottom;transition:opacity .15s,transform .4s cubic-bezier(.2,.75,.25,1)}
-.leaderArt .monogram{font:400 14cqw var(--title);top:12%;left:15%}
-.leaderArt>.badge{position:absolute;width:33%;height:65%;bottom:6%;right:5%}
-.lineScore{gap:3cqw;white-space:nowrap}
-.lineScore>span{align-items:baseline;gap:4px;font-size:clamp(12px,2.35cqw,14px);font-weight:600;color:#4f534f}
-.lineScore b{font:400 5.1cqw/1 var(--title);letter-spacing:-.02em;color:var(--ink)}
+.leaderArt .portrait{position:absolute;bottom:0;left:60%;width:40%;height:100%;border-radius:0;background:none;overflow:visible;mask-image:linear-gradient(90deg,transparent,black 12%)}
+.leaderArt .portrait img{left:53%;height:96%;width:126%;max-width:none;object-position:center bottom;transition:opacity .15s,transform .4s cubic-bezier(.2,.75,.25,1)}
+.leaderArt .monogram{font:400 12cqw var(--title);top:5%;left:8%}
+.leaderArt>.badge{position:absolute;width:29%;height:70%;bottom:12%;right:5%}
+.lineScore{gap:2.6cqw;white-space:nowrap}
+.lineScore>span{align-items:baseline;gap:3px;font-size:12px;font-weight:600;color:#4f534f}
+.lineScore b{font:400 23px/1 var(--title);letter-spacing:-.02em;color:var(--ink)}
 .lineScore>span:first-child,.lineScore>span:first-child b{color:var(--club)}
-.matchup{display:inline-block;font-size:clamp(13px,2.6cqw,15px);margin-top:9px;font-weight:500;letter-spacing:.01em;text-decoration:none;color:var(--soft);text-underline-offset:4px}
+.matchup{justify-self:start;font-size:12px;white-space:nowrap;font-weight:500;letter-spacing:.01em;text-decoration:none;color:var(--soft);text-underline-offset:4px}
 .matchup:hover{text-decoration:underline;color:var(--club)}
-.leadActions{margin-top:4.8cqw;gap:clamp(14px,3.6cqw,21px)}
-.leadActions button{min-height:42px;justify-content:center;font-size:14px;gap:8px;font-weight:600;white-space:nowrap}
-.leadActions .leadTree{border-radius:24px;padding:0 19px;background:var(--ink);color:var(--paper);transition:background .2s}
+.leadActions{margin-top:11px;gap:17px}
+.leadActions button{min-height:35px;justify-content:center;font-size:13px;gap:6px;font-weight:600;white-space:nowrap}
+.leadActions .leadTree{border-radius:24px;padding:0 15px;background:var(--ink);color:var(--paper);transition:background .2s}
 .leadActions .leadTree:hover{background:var(--club)}
 .leader:has(h3 button:hover,.leadTree:hover) .portrait img{transform:translateX(-50%) scale(1.025);transform-origin:center 80%}
 #dailyStatus{margin:10px 0 -14px;color:var(--soft);font-size:14px}
@@ -478,76 +481,58 @@ button,.filterMenu select{touch-action:manipulation}
 #recentList .portrait{height:38px;width:38px}#recentList .monogram{font-size:13px}
 #homeFooter{margin:38px 0 0;color:var(--soft);font-size:13px}
 #homeFooter a{color:inherit}#homeFooter button{font-size:14px;min-height:38px}
-@container (min-width:650px){
- .leadCopy{padding:35px 4.5cqw 38px;width:62%}
- .leader h3{margin:18px 0 22px;height:auto}
- .leader h3,.leader h3 button{font-size:min(8cqw,calc(112cqw / var(--longest)),85px);line-height:1.07}
- .lineScore{gap:23px}.lineScore b{font-size:34px}.lineScore>span{font-size:15px;gap:6px}
- .leadTeam .badge{width:32px;height:32px}
- .leadActions{margin-top:23px}.leadActions button{font-size:15px;min-height:46px}
- .leaderArt .court{width:49%;left:49%;top:18%}
- .leaderArt .portrait{left:44%;width:56%}
- .leaderArt .portrait img{left:53%;width:106%;max-height:95%}
-}
 @container (max-width:480px){
- .leadCopy{width:65%;padding:5.5cqw}
- .leadTeam{gap:6px;font-size:12px;letter-spacing:.03em}
- .leadTeam .badge{height:23px;width:23px}
- .leader h3{margin:3.2cqw 0 4cqw;height:25.78cqw}
- .leader h3,.leader h3 button{font-size:clamp(20px,calc(93cqw / var(--longest)),12.1cqw)}
- .leaderArt .portrait{left:50%;width:50%}
- .leaderArt .portrait img{width:176%;left:61%}
- .leaderArt .court{left:49%;top:32%}
- .lineScore{gap:2.55cqw}.lineScore b{font-size:6.2cqw}.lineScore>span{gap:3px;font-size:12px}
- .matchup{font-size:13px;margin-top:7px}
- .leadActions{gap:13px;margin-top:4.3cqw}
- .leadActions button{min-height:40px;font-size:13px;gap:6px}
- .leadActions .leadTree{padding-inline:14px}
-}
-@container (max-width:400px){
- .leadCopy{width:69%}
+ .leadCopy{padding-block:13px;column-gap:2.6cqw}
+ .leadTeam{font-size:11px;gap:5px;letter-spacing:.025em}
+ .leadTeam .badge{height:19px;width:19px}
+ .lineScore{gap:2.2cqw}.lineScore b{font-size:20px}.lineScore>span{font-size:11px}
+ .leadActions{margin-top:9px;gap:12px}
  .leadActions .leadTree{padding-inline:12px}
- .leadActions{gap:7px}.leadActions .leadLine{border:1px solid #171b1930;border-radius:50%;width:39px;height:39px;min-height:39px;flex:none;background:color-mix(in srgb,var(--paper) 80%,transparent)}
+ .matchup{font-size:11.5px;letter-spacing:0}
+}
+@container (max-width:445px){
+ .leadCopy{grid-template-columns:minmax(0,1fr);padding-block:11px}
+ .leader h3{margin:5px 0 6px;height:8.3cqw}
+ .leader h3,.leader h3 button{font-size:clamp(15px,calc(116cqw / var(--letters)),7.4cqw)}
+ .lineScore{gap:10px}
+ .matchup{margin-top:5px}
+ .leadActions{margin-top:7px}
+ .leaderArt .portrait{left:56%;width:44%}
+ .leaderArt .portrait img{left:57%;width:141%}
+ .leaderArt .court{left:54%;width:54%}
+}
+@container (max-width:355px){
+ .leadActions{gap:7px}
+ .leadActions .leadLine{border:1px solid #171b1930;border-radius:50%;width:35px;height:35px;min-height:35px;flex:none;background:color-mix(in srgb,var(--paper) 80%,transparent)}
  .leadLine span{display:none}.leadLine svg{display:block}
- .leaderArt .portrait{left:52%;width:48%}
- .leaderArt .portrait img{width:185%;left:58%}
- .lineScore{gap:9px}.lineScore b{font-size:max(20px,6.2cqw)}.lineScore>span{font-size:12px}
 }
-/* Keep both leaders together on phones. The controls fit below the portrait. */
 @container (max-width:310px){
- .leadCopy{padding:6cqw;width:100%}
- .leadTeam{font-size:clamp(10px,5.3cqw,12px);gap:4px;letter-spacing:.018em;white-space:normal;line-height:1.08;min-height:24px}
- .leadTeam .badge{width:clamp(17px,10cqw,23px);height:auto;flex:none}
- .leader h3,.leader h3 button{font-size:clamp(10.5px,calc(92cqw / var(--word)),11.3cqw);line-height:1.09}
- .leader h3{height:38cqw;margin:4cqw 0 7cqw;width:57%}
+ .leadCopy{padding:8px 5.5cqw;width:100%}
+ .leadTeam{font-size:clamp(9.5px,5.45cqw,11px);gap:4px;letter-spacing:.015em;white-space:normal;line-height:1.03;min-height:20px}
+ .leadTeam .badge{width:17px;height:17px}
+ .leader h3,.leader h3 button{font-size:clamp(10.5px,calc(97cqw / var(--word)),min(11.2cqw,23px));line-height:1.075;white-space:normal}
+ .leader h3{height:clamp(47px,29cqw,58px);margin:2px 0 6px;width:61%}
+ .leader h3.wrapLast,.leader h3.wrapLast button{font-size:min(8.5cqw,16px)}
  .leader h3 button{max-width:100%}
- .leader h3 span{overflow-wrap:anywhere}
- .leaderArt .portrait{inset:calc(24px + 8cqw) 0 auto 51%;height:44cqw;width:49%;mask-image:linear-gradient(0deg,transparent,black 11%)}
- .leaderArt .portrait img{width:150%;max-height:100%;left:58%}
- .leaderArt .court{top:22%;left:44%;width:76%}
- .leaderArt>.badge{height:32cqw;top:calc(24px + 13cqw);right:6%}
+ .leader h3 span{display:block;overflow-wrap:anywhere}
+ .leader h3 .withAccent{padding-top:.1em}
+ .leaderArt .portrait{inset:26px 0 auto 54%;height:clamp(52px,30cqw,63px);width:46%;mask-image:linear-gradient(0deg,transparent,black 11%)}
+ .leaderArt .portrait img{width:140%;height:100%;left:55%}
+ .leaderArt .court{top:16%;left:50%;width:65%}
+ .leaderArt>.badge{height:44px;top:32px;right:6%}
  .leaderArt .monogram{inset:0;font-size:16cqw}
- .lineScore{justify-content:space-between;gap:0}
- .lineScore>span{gap:2px;font-size:clamp(10px,5.2cqw,12px)}
- .lineScore b{font-size:clamp(18px,9.6cqw,24px)}
- .matchup{font-size:clamp(11px,5.6cqw,13px);margin-top:8px;letter-spacing:0}
- .leadActions{margin-top:9px;gap:6px}
- .leadActions .leadTree{padding:0 9px;font-size:12px;gap:4px;flex:1;min-height:38px}
+ .lineScore{justify-content:space-between;gap:0;max-width:200px}
+ .lineScore>span{gap:2px;font-size:clamp(9px,5.55cqw,11px)}
+ .lineScore b{font-size:clamp(15px,9.6cqw,20px)}
+ .matchup{font-size:clamp(10px,6.4cqw,12px);line-height:1.3;margin-top:5px}
+ .leadActions{margin-top:6px;gap:6px}
+ .leadActions .leadTree{padding:0 6px;font-size:12px;gap:4px;flex:1;min-height:34px}
  .leadTree svg{width:15px}
- .leadActions .leadLine{width:38px;height:38px;min-height:38px}
-}
-@container (max-width:200px){
- .lineScore>span{flex-direction:column;align-items:center;gap:3px}
- .lineScore b{font-size:21px}
- .lineScore{padding-right:4px}
- .leadActions .leadTree{font-size:12px;padding-inline:4px}
- .leadActions .leadLine{width:35px;height:35px;min-height:35px}
- .leadActions .leadTree{min-height:35px}
 }
 @container (max-width:160px){
  .leadActions .leadTree svg{display:none}
  .leadActions .leadTree{font-size:11px}
- .matchup{font-size:10.5px}
+ .lineScore>span{font-size:8.5px}
 }
 @media(max-width:970px){
  #pathList{padding-block:18px}
@@ -564,13 +549,15 @@ button,.filterMenu select{touch-action:manipulation}
  .leaderPair{column-gap:14px}
 }
 @media(max-width:710px){
- #dailyBoard{gap:22px}
- .leaderPair{gap:9px 10px}.leaderPair>h2{font-size:17px}
+ #dailyBoard{gap:14px}
+ .leaderPair{gap:6px 10px}.leaderPair>h2{font-size:17px}
  .homeLabel{margin-bottom:15px}
  .homeLabel h1{font-size:24px}
  .dayNav{gap:4px}.dayNav time{font-size:14px;min-width:100px}
  .dayStep{height:35px;width:35px}.dayStep:after{inset:-4px}
- #landing{padding-top:23px}
+ #landing{padding-top:18px}
+ #landing>.homeLabel{margin-bottom:10px}
+ #dailyStatus+.homeBlock{margin-top:18px}
  #toLatest{margin-right:4px}
  .homeBlock{margin-top:25px}
  .homeBlock .homeLabel{margin-bottom:10px}
