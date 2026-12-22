@@ -1,16 +1,18 @@
 'use strict';
 const dailyHome=(()=>{
- const storeKey='hoophistory:scoreDays';
+ const storeKey='hoophistory:dailyLeaders:v1';
+ const categories={points:['Points','PTS'],reb:['Rebounds','REB'],ast:['Assists','AST']};
  const days=new Map(Object.entries(savedScores)),calendar=new Set();
  const offline=location.protocol==='file:';
  let session=0,activeDate='',newest='',browsing=false,lastCheck=0,refreshTimer,verified=false;
  // Small, dated local cache makes reopening the archive instant.
  try{
   const data=JSON.parse(localStorage.getItem(storeKey)||'{}');
-  for(const [day,rows] of Object.entries(data)){
-   if(Scoring.validDay(day)&&Array.isArray(rows)&&rows.length&&rows.every(r=>typeof r?.name==='string'&&Number.isInteger(r.points)&&/^\d+$/.test(r.game)&&/^[A-Z]{2,4}$/.test(r.tm)&&/^[A-Z]{2,4}$/.test(r.opp))){
-    days.set(day,rows);
-   }
+  const validRow=r=>typeof r?.name==='string'&&Scoring.stats.every(k=>Number.isInteger(r[k])&&r[k]>=0)&&
+   /^\d+$/.test(r.game)&&/^[A-Z]{2,4}$/.test(r.tm)&&/^[A-Z]{2,4}$/.test(r.opp);
+  for(const [day,leaders] of Object.entries(data)){
+   if(Scoring.validDay(day)&&Scoring.stats.every(k=>Array.isArray(leaders?.[k])&&leaders[k].length===2&&
+    leaders[k].every(validRow)&&leaders[k][0].espn!==leaders[k][1].espn))days.set(day,leaders);
   }
  }catch{}
  const today=()=>Scoring.gameDay();
@@ -18,27 +20,28 @@ const dailyHome=(()=>{
  function remember(result){
   days.set(result.day,result.leaders);
   calendar.add(result.day);result.calendar.forEach(d=>calendar.add(d));
-  if(result.incomplete)return;
   try{localStorage.setItem(storeKey,JSON.stringify(Object.fromEntries(available().slice(-12).map(d=>[d,days.get(d)]))))}catch{}
  }
  function scoreLine(v,label){
   return Number.isInteger(v)?'<span><b>'+v+'</b> '+label+'</span>':'';
  }
- function leaderCard(row){
+ function leaderCard(row,key){
+  const line=[key,...Scoring.stats.filter(k=>k!==key)].map(k=>scoreLine(row[k],categories[k][1])).join('');
   const tm=Scoring.code(row.tm),player=Scoring.match(row.name,row.tm);
   const name=player?.name||row.name,parts=name.trim().split(' '),first=parts.length>1?parts.shift():'',last=parts.join(' ');
   const accent=clubColors[tm]||'#086948',length=Math.max(7,first.length,last.length);
+  const longestWord=Math.max(7,...name.split(/[\s-]+/).map(part=>part.length));
   const url='https://www.espn.com/nba/boxscore/_/gameId/'+row.game;
   const result=Number.isInteger(row.score)&&Number.isInteger(row.against)?esc(row.tm)+' '+row.score+' – '+esc(row.opp)+' '+row.against:'Box score';
   const art=player?portrait(player,true):badge(tm);
   const accentAbove=/[\u0300-\u030c]/.test(last.normalize('NFD'));
   const title='<span>'+esc(first)+'</span><span'+(accentAbove?' class="withAccent"':'')+'>'+esc(last)+'</span>';
   const action=player?'data-select="'+player.id+'"':'data-find="1" data-name="'+esc(row.name)+'"';
-  return '<article class="leader" style="--club:'+accent+';--longest:'+length+'">'+
+  return '<article class="leader" style="--club:'+accent+';--longest:'+length+';--word:'+longestWord+'">'+
    '<div class="leaderArt" aria-hidden="true"><div class="court"></div><div class="heroHalftone"></div>'+art+'</div>'+
-   '<div class="leadCopy"><div class="leadTeam">'+badge(tm)+esc(team(tm))+'</div>'+
-   '<h2>'+(player?'<button '+action+' aria-label="'+esc(name)+' trade tree">'+title+'</button>':title)+'</h2>'+
-   '<div class="lineScore">'+scoreLine(row.points,'PTS')+scoreLine(row.reb,'REB')+scoreLine(row.ast,'AST')+'</div>'+
+   '<div class="leadCopy"><div class="leadTeam">'+badge(tm)+'<span>'+esc(team(tm))+'</span></div>'+
+   '<h3>'+(player?'<button '+action+' aria-label="'+esc(name)+' trade tree">'+title+'</button>':title)+'</h3>'+
+   '<div class="lineScore">'+line+'</div>'+
    '<a class="matchup" href="'+url+'" aria-label="Box score on ESPN, '+result+'" target="_blank" rel="noopener noreferrer">'+result+'</a>'+
    '<div class="leadActions"><button class="leadTree" '+action+'>'+icon(player?'tree':'search',17)+(player?'Trade tree':'Find a player')+'</button>'+
     (player?'<button class="leadLine" aria-label="Timeline" title="Timeline" data-line="'+player.id+'">'+icon('timeline',18)+'<span>Timeline</span></button>':'')+
@@ -64,18 +67,20 @@ const dailyHome=(()=>{
   $('toLatest').hidden=!browsing;
  }
  function paint(day,animate=false){
-  const rows=days.get(day);
-  if(!rows?.length)return;
+  const leaders=days.get(day);
+  if(!leaders)return;
   activeDate=day;
-  const title=rows.length===1?'Daily scoring leader':'Daily scoring leaders';
-  $('dailyTitle').textContent=title;
   const stamp=$('gameDate');
   stamp.dateTime=day;stamp.textContent=fullDate(day,true);
   $('scoreSource').href='https://www.espn.com/nba/scoreboard/_/date/'+day.replaceAll('-','');
-  const board=$('dailyBoard'),key=day+JSON.stringify(rows);
+  const board=$('dailyBoard'),key=day+JSON.stringify(leaders);
   if(board.dataset.drawn!==key){
-   board.dataset.drawn=key;board.className=rows.length===1?'oneLeader':'';
-   board.innerHTML=rows.map(leaderCard).join('');
+   board.dataset.drawn=key;
+   board.innerHTML=Scoring.stats.map(stat=>
+    '<section class="leaderPair" aria-labelledby="leaders-'+stat+'">'+
+     '<h2 id="leaders-'+stat+'">'+categories[stat][0]+'</h2>'+
+     leaders[stat].map(row=>leaderCard(row,stat)).join('')+'</section>'
+   ).join('');
    if(animate)fade(board,5);
   }
   nav();
@@ -111,18 +116,18 @@ const dailyHome=(()=>{
    if(token!==session)return;
    remember(result);
    if(!historic){
-    newest=result.day;lastCheck=Date.now();verified=!result.incomplete;
+    newest=result.day;lastCheck=Date.now();verified=true;
    }else if(result.day>newest)newest=result.day;
    browsing=historic&&result.day<newest;
    if(historic)locationDay(browsing?result.day:null);
    paint(result.day,true);
-   message(result.incomplete?'Box scores are delayed. Showing reported scoring leaders.':'',result.incomplete);
+   message('');
   }catch{
    if(token!==session)return;
    verified=false;
    if(!cached&&prior){browsing=prior!==newest;paint(prior);locationDay(browsing?prior:null)}
    if(!activeDate){browsing=false;paint(available().at(-1));locationDay(null)}
-   message(cached?'Scores are unavailable. Showing saved results.':'Couldn’t load that game day.',true);
+   message(cached?'Stats are unavailable. Showing saved results.':'Couldn’t load that game day.',true);
    if(!cached)$('retryScores').onclick=()=>load(target,true);
   }finally{
    if(token===session){board.setAttribute('aria-busy','false');nav()}

@@ -423,20 +423,21 @@ button,.filterMenu select{touch-action:manipulation}
 #toLatest{margin-right:9px}
 .homeText{gap:7px}.homeText svg{width:17px}
 #toLatest:hover,.homeText:hover,#dailyStatus button:hover,.leadLine:hover,#homeFooter button:hover{text-decoration:underline;text-underline-offset:4px}
-#dailyBoard{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));transition:opacity .2s}
-#dailyBoard.oneLeader{grid-template-columns:1fr}
+#dailyBoard{display:grid;gap:28px;transition:opacity .2s}
+.leaderPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;min-width:0}
+.leaderPair>h2{grid-column:1/-1;margin:0;font:700 19px/1.2 var(--serif);letter-spacing:-.035em}
 .leader{--accent:var(--club);position:relative;isolation:isolate;overflow:hidden;border-radius:18px;container-type:inline-size;background:linear-gradient(110deg,#f1f2ed -10%,color-mix(in srgb,var(--club) 8%,var(--paper)) 58%,color-mix(in srgb,var(--club) 19%,var(--paper)))}
 .leadCopy{padding:5.8cqw 5.8cqw 6cqw;width:60%;pointer-events:none}
 .leadCopy button,.leadCopy a{pointer-events:auto}
-.leader h2 button:after{content:"";position:absolute;inset:0}
+.leader h3 button:after{content:"";position:absolute;inset:0}
 .leadActions button,.leadCopy .matchup{position:relative}
 .leadLine svg{display:none}
-.leader h2 .withAccent{padding-top:.14em}
+.leader h3 .withAccent{padding-top:.14em}
 .leadTeam{font-size:clamp(12px,2.45cqw,14px);font-weight:700;letter-spacing:.055em;text-transform:uppercase;gap:9px;white-space:nowrap}
 .leadTeam .badge{height:28px;width:28px}
-.leader h2,.leader h2 button{margin:0;font:400 clamp(20px,calc(88cqw / var(--longest)),11.8cqw)/1.065 var(--title);letter-spacing:-.023em;text-align:left;text-transform:uppercase}
-.leader h2{margin:3.2cqw 0 3.9cqw;display:flex;align-items:center;min-height:24.9cqw}
-.leader h2 span{display:block}.leader h2 button{transition:color .16s}
+.leader h3,.leader h3 button{margin:0;font:400 clamp(20px,calc(88cqw / var(--longest)),11.8cqw)/1.065 var(--title);letter-spacing:-.023em;text-align:left;text-transform:uppercase}
+.leader h3{margin:3.2cqw 0 3.9cqw;display:flex;align-items:center;height:25.14cqw}
+.leader h3 span{display:block}.leader h3 button{transition:color .16s}
 .leaderArt{position:absolute;z-index:-1;inset:0;pointer-events:none;overflow:hidden}
 .leaderArt .court{left:48%;width:65%;bottom:auto;top:25%;background:color-mix(in srgb,var(--club) 9%,transparent)}
 .leaderArt .heroHalftone{inset:0 -30% -15% 24%;opacity:.31;mask-image:radial-gradient(ellipse 57% 58% at 56% 60%,black,transparent)}
@@ -454,7 +455,7 @@ button,.filterMenu select{touch-action:manipulation}
 .leadActions button{min-height:42px;justify-content:center;font-size:14px;gap:8px;font-weight:600;white-space:nowrap}
 .leadActions .leadTree{border-radius:24px;padding:0 19px;background:var(--ink);color:var(--paper);transition:background .2s}
 .leadActions .leadTree:hover{background:var(--club)}
-.leader:has(h2 button:hover,.leadTree:hover) .portrait img{transform:translateX(-50%) scale(1.025);transform-origin:center 80%}
+.leader:has(h3 button:hover,.leadTree:hover) .portrait img{transform:translateX(-50%) scale(1.025);transform-origin:center 80%}
 #dailyStatus{margin:10px 0 -14px;color:var(--soft);font-size:14px}
 #dailyStatus button{margin-left:6px;min-height:32px}
 .homeBlock{margin-top:clamp(28px,3vw,42px)}
@@ -479,8 +480,8 @@ button,.filterMenu select{touch-action:manipulation}
 #homeFooter a{color:inherit}#homeFooter button{font-size:14px;min-height:38px}
 @container (min-width:650px){
  .leadCopy{padding:35px 4.5cqw 38px;width:62%}
- .leader h2{margin:18px 0 22px;min-height:0}
- .leader h2,.leader h2 button{font-size:min(8cqw,calc(112cqw / var(--longest)),85px);line-height:1.07}
+ .leader h3{margin:18px 0 22px;height:auto}
+ .leader h3,.leader h3 button{font-size:min(8cqw,calc(112cqw / var(--longest)),85px);line-height:1.07}
  .lineScore{gap:23px}.lineScore b{font-size:34px}.lineScore>span{font-size:15px;gap:6px}
  .leadTeam .badge{width:32px;height:32px}
  .leadActions{margin-top:23px}.leadActions button{font-size:15px;min-height:46px}
@@ -492,8 +493,8 @@ button,.filterMenu select{touch-action:manipulation}
  .leadCopy{width:65%;padding:5.5cqw}
  .leadTeam{gap:6px;font-size:12px;letter-spacing:.03em}
  .leadTeam .badge{height:23px;width:23px}
- .leader h2{margin:3.2cqw 0 4cqw;min-height:25.3cqw}
- .leader h2,.leader h2 button{font-size:clamp(20px,calc(93cqw / var(--longest)),12.1cqw)}
+ .leader h3{margin:3.2cqw 0 4cqw;height:25.78cqw}
+ .leader h3,.leader h3 button{font-size:clamp(20px,calc(93cqw / var(--longest)),12.1cqw)}
  .leaderArt .portrait{left:50%;width:50%}
  .leaderArt .portrait img{width:176%;left:61%}
  .leaderArt .court{left:49%;top:32%}
@@ -512,6 +513,42 @@ button,.filterMenu select{touch-action:manipulation}
  .leaderArt .portrait img{width:185%;left:58%}
  .lineScore{gap:9px}.lineScore b{font-size:max(20px,6.2cqw)}.lineScore>span{font-size:12px}
 }
+/* Keep both leaders together on phones. The controls fit below the portrait. */
+@container (max-width:310px){
+ .leadCopy{padding:6cqw;width:100%}
+ .leadTeam{font-size:clamp(10px,5.3cqw,12px);gap:4px;letter-spacing:.018em;white-space:normal;line-height:1.08;min-height:24px}
+ .leadTeam .badge{width:clamp(17px,10cqw,23px);height:auto;flex:none}
+ .leader h3,.leader h3 button{font-size:clamp(10.5px,calc(92cqw / var(--word)),11.3cqw);line-height:1.09}
+ .leader h3{height:38cqw;margin:4cqw 0 7cqw;width:57%}
+ .leader h3 button{max-width:100%}
+ .leader h3 span{overflow-wrap:anywhere}
+ .leaderArt .portrait{inset:calc(24px + 8cqw) 0 auto 51%;height:44cqw;width:49%;mask-image:linear-gradient(0deg,transparent,black 11%)}
+ .leaderArt .portrait img{width:150%;max-height:100%;left:58%}
+ .leaderArt .court{top:22%;left:44%;width:76%}
+ .leaderArt>.badge{height:32cqw;top:calc(24px + 13cqw);right:6%}
+ .leaderArt .monogram{inset:0;font-size:16cqw}
+ .lineScore{justify-content:space-between;gap:0}
+ .lineScore>span{gap:2px;font-size:clamp(10px,5.2cqw,12px)}
+ .lineScore b{font-size:clamp(18px,9.6cqw,24px)}
+ .matchup{font-size:clamp(11px,5.6cqw,13px);margin-top:8px;letter-spacing:0}
+ .leadActions{margin-top:9px;gap:6px}
+ .leadActions .leadTree{padding:0 9px;font-size:12px;gap:4px;flex:1;min-height:38px}
+ .leadTree svg{width:15px}
+ .leadActions .leadLine{width:38px;height:38px;min-height:38px}
+}
+@container (max-width:200px){
+ .lineScore>span{flex-direction:column;align-items:center;gap:3px}
+ .lineScore b{font-size:21px}
+ .lineScore{padding-right:4px}
+ .leadActions .leadTree{font-size:12px;padding-inline:4px}
+ .leadActions .leadLine{width:35px;height:35px;min-height:35px}
+ .leadActions .leadTree{min-height:35px}
+}
+@container (max-width:160px){
+ .leadActions .leadTree svg{display:none}
+ .leadActions .leadTree{font-size:11px}
+ .matchup{font-size:10.5px}
+}
 @media(max-width:970px){
  #pathList{padding-block:18px}
  .featuredPath{gap:12px;padding-inline:15px}
@@ -524,10 +561,11 @@ button,.filterMenu select{touch-action:manipulation}
  .featuredPath+.featuredPath{border-left:0;border-top:1px solid var(--line)}
  .pathArt .portrait{width:60px}.pathArt .badge{width:27px;height:27px}
  .pathNames{font-size:18px;text-wrap:pretty}.pathInfo{margin-top:4px}
- #dailyBoard{gap:14px}
+ .leaderPair{column-gap:14px}
 }
 @media(max-width:710px){
- #dailyBoard{grid-template-columns:1fr}
+ #dailyBoard{gap:22px}
+ .leaderPair{gap:9px 10px}.leaderPair>h2{font-size:17px}
  .homeLabel{margin-bottom:15px}
  .homeLabel h1{font-size:24px}
  .dayNav{gap:4px}.dayNav time{font-size:14px;min-width:100px}

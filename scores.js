@@ -30,63 +30,64 @@ const Scoring=(()=>{
   }finally{clearTimeout(timer)}
  }
  const num=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null;
- function scorer(e,tm,athlete,pts,reb=null,ast=null){
-  const sides=e.competitions[0].competitors;
-  const us=sides.find(t=>t.team.abbreviation===tm),them=sides.find(t=>t!==us);
-  const name=athlete.displayName||athlete.fullName;
-  if(!us||!them||!name||!pts||!athlete.id||!/^\d+$/.test(e.id))return;
-  return {name,espn:String(athlete.id),tm,opp:them.team.abbreviation,points:pts,reb,ast,
-   score:num(us.score),against:num(them.score),game:String(e.id)};
- }
- function teamLeaders(e){
-  return e.competitions[0].competitors.flatMap(t=>{
-   const group=t.leaders?.find(g=>g.name==='points');
-   return (group?.leaders||[]).map(l=>scorer(e,t.team.abbreviation,l.athlete,num(l.value))).filter(Boolean);
-  });
- }
+ const stats=['points','reb','ast'];
+ const feedKeys={points:'points',reb:'rebounds',ast:'assists'};
  function playersInBox(e,box){
+  const sides=e.competitions[0].competitors;
   const players=[];
   for(const club of box?.boxscore?.players||[]){
+   const tm=club.team.abbreviation,us=sides.find(t=>t.team.abbreviation===tm),them=sides.find(t=>t!==us);
+   if(!us||!them)continue;
    for(const group of club.statistics||[]){
-    const pts=group.labels?.indexOf('PTS'),reb=group.labels?.indexOf('REB'),ast=group.labels?.indexOf('AST');
-    if(!(pts>=0))continue;
+    const columns=['PTS','REB','AST'].map(label=>group.labels?.indexOf(label)??-1);
+    if(columns.some(i=>i<0))continue;
     for(const a of group.athletes||[]){
      if(a.didNotPlay||!a.stats?.length)continue;
-     const row=scorer(e,club.team.abbreviation,a.athlete,num(a.stats[pts]),num(a.stats[reb]),num(a.stats[ast]));
-     if(row)players.push(row);
+     const name=a.athlete?.displayName||a.athlete?.fullName;
+     const line=columns.map(i=>num(a.stats[i]));
+     if(!name||!a.athlete.id||!line.every(v=>Number.isInteger(v)&&v>=0))continue;
+     const [points,reb,ast]=line;
+     players.push({name,espn:String(a.athlete.id),tm,opp:them.team.abbreviation,points,reb,ast,
+      score:num(us.score),against:num(them.score),game:String(e.id)});
     }
    }
   }
   return players;
  }
- function maxRows(rows){
-  const highest=Math.max(...rows.map(row=>row.points));
-  return [...new Map(rows.filter(v=>v.points===highest).map(v=>[v.espn,v])).values()];
+ function topTwo(rows,key){
+  // Stable sort preserves the game and box-score order when totals tie.
+  const pair=[];
+  for(const row of [...rows].sort((a,b)=>b[key]-a[key])){
+   if(!pair.some(p=>p.espn===row.espn))pair.push(row);
+   if(pair.length===2)return pair;
+  }
+  throw Error('Not enough player stats');
  }
- // ESPN can show only one player per team on its scoreboard. Check every
- // game that reached the league high for co-leaders on the same team.
+ // A missing box can only be ignored if both teams' reported highs are
+ // strictly below the second-place total in every category.
+ function belowCutoffs(game,leaders){
+  return game.competitions[0].competitors.every(t=>stats.every(key=>{
+   const high=num(t.leaders?.find(g=>g.name===feedKeys[key])?.leaders?.[0]?.value);
+   return high!==null&&high<leaders[key][1][key];
+  }));
+ }
  async function scoreSlate(board,readBox){
   if(!Array.isArray(board?.events))throw Error('Invalid scoreboard');
   const games=board.events.filter(e=>!/(POSTPONED|CANCEL|SUSPENDED_INDEFINITELY)/i.test(e.status?.type?.name||''));
   if(!games.length||games.some(e=>!e.status?.type?.completed))return null;
-  const rows=games.map(teamLeaders);
-  const high=Math.max(0,...rows.flat().map(r=>r.points));
-  let incomplete=false;
-  const results=await Promise.all(games.map(async(e,i)=>{
-   const listed=rows[i],missing=e.competitions[0].competitors.some(t=>!listed.some(r=>r.tm===t.team.abbreviation));
-   if(!missing&&!listed.some(r=>r.points===high))return listed;
+  // A team's second-best player can still be second in the league.
+  const results=await Promise.all(games.map(async e=>{
+   if(!/^[0-9]+$/.test(e.id))throw Error('Invalid game ID');
    try{
-    const box=playersInBox(e,await readBox(e.id));
-    if(new Set(box.map(r=>r.tm)).size!==2||listed.some(r=>!box.some(b=>b.espn===r.espn&&b.points===r.points)))throw Error('Incomplete box');
-    return box;
-   }catch(err){
-    if(missing)throw err;
-    incomplete=true;return listed;
-   }
+    const rows=playersInBox(e,await readBox(e.id));
+    if(new Set(rows.map(p=>p.tm)).size===2)return rows;
+   }catch{}
+   return [];
   }));
-  const leaders=maxRows(results.flat());
-  if(!leaders.length)throw Error('No stats');
-  return {leaders,incomplete};
+  const rows=results.flat();
+  const leaders=Object.fromEntries(stats.map(key=>[key,topTwo(rows,key)]));
+  if(results.some((box,i)=>!box.length&&!belowCutoffs(games[i],leaders)))throw Error('Box score unavailable');
+  return {leaders};
  }
  function dates(board){
   return (board.leagues?.[0]?.calendar||[]).map(v=>String(v).slice(0,10)).filter(validDay).sort();
@@ -105,104 +106,410 @@ const Scoring=(()=>{
   }
   throw Error('No completed slate');
  }
- return {gameDay,offset,validDay,code,match,scoreSlate,latest};
+ return {gameDay,offset,validDay,code,match,stats,scoreSlate,latest};
 })();
 
 
 // Dated fallback for offline use. The live edition requests the latest finals.
 const savedScores={
- "2026-12-17": [
-  {
-   "name": "Jamal Murray",
-   "espn": "3936299",
-   "tm": "DEN",
-   "opp": "ATL",
-   "points": 33,
-   "reb": 5,
-   "ast": 10,
-   "score": 115,
-   "against": 122,
-   "game": "401910132"
-  }
- ],
- "2026-12-18": [
-  {
-   "name": "Jalen Suggs",
-   "espn": "4432165",
-   "tm": "ORL",
-   "opp": "BKN",
-   "points": 45,
-   "reb": 7,
-   "ast": 7,
-   "score": 101,
-   "against": 97,
-   "game": "401910137"
-  }
- ],
- "2026-12-19": [
-  {
-   "name": "Cooper Flagg",
-   "espn": "5041939",
-   "tm": "DAL",
-   "opp": "CHI",
-   "points": 48,
-   "reb": 7,
-   "ast": 8,
-   "score": 128,
-   "against": 107,
-   "game": "401910147"
-  }
- ],
- "2026-12-20": [
-  {
-   "name": "Devin Booker",
-   "espn": "3136193",
-   "tm": "PHX",
-   "opp": "MEM",
-   "points": 35,
-   "reb": 9,
-   "ast": 5,
-   "score": 105,
-   "against": 96,
-   "game": "401910151"
-  },
-  {
-   "name": "Jayson Tatum",
-   "espn": "4065648",
-   "tm": "BOS",
-   "opp": "DET",
-   "points": 35,
-   "reb": 9,
-   "ast": 4,
-   "score": 118,
-   "against": 115,
-   "game": "401910156"
-  }
- ],
- "2026-12-21": [
-  {
-   "name": "Norman Powell",
-   "espn": "2595516",
-   "tm": "CHI",
-   "opp": "MIA",
-   "points": 40,
-   "reb": 2,
-   "ast": 3,
-   "score": 122,
-   "against": 128,
-   "game": "401910163"
-  },
-  {
-   "name": "Devin Booker",
-   "espn": "3136193",
-   "tm": "PHX",
-   "opp": "MIN",
-   "points": 40,
-   "reb": 4,
-   "ast": 7,
-   "score": 119,
-   "against": 113,
-   "game": "401910164"
-  }
- ]
+ "2026-12-17": {
+  "points": [
+   {
+    "name": "Jamal Murray",
+    "espn": "3936299",
+    "tm": "DEN",
+    "opp": "ATL",
+    "points": 33,
+    "reb": 5,
+    "ast": 10,
+    "score": 115,
+    "against": 122,
+    "game": "401910132"
+   },
+   {
+    "name": "Nickeil Alexander-Walker",
+    "espn": "4278039",
+    "tm": "ATL",
+    "opp": "DEN",
+    "points": 32,
+    "reb": 4,
+    "ast": 4,
+    "score": 122,
+    "against": 115,
+    "game": "401910132"
+   }
+  ],
+  "reb": [
+   {
+    "name": "Cooper Flagg",
+    "espn": "5041939",
+    "tm": "DAL",
+    "opp": "PHI",
+    "points": 19,
+    "reb": 13,
+    "ast": 13,
+    "score": 108,
+    "against": 111,
+    "game": "401910131"
+   },
+   {
+    "name": "Dyson Daniels",
+    "espn": "4869342",
+    "tm": "ATL",
+    "opp": "DEN",
+    "points": 12,
+    "reb": 11,
+    "ast": 8,
+    "score": 122,
+    "against": 115,
+    "game": "401910132"
+   }
+  ],
+  "ast": [
+   {
+    "name": "Ja Morant",
+    "espn": "4279888",
+    "tm": "POR",
+    "opp": "IND",
+    "points": 21,
+    "reb": 5,
+    "ast": 13,
+    "score": 108,
+    "against": 100,
+    "game": "401910130"
+   },
+   {
+    "name": "Cooper Flagg",
+    "espn": "5041939",
+    "tm": "DAL",
+    "opp": "PHI",
+    "points": 19,
+    "reb": 13,
+    "ast": 13,
+    "score": 108,
+    "against": 111,
+    "game": "401910131"
+   }
+  ]
+ },
+ "2026-12-18": {
+  "points": [
+   {
+    "name": "Jalen Suggs",
+    "espn": "4432165",
+    "tm": "ORL",
+    "opp": "BKN",
+    "points": 45,
+    "reb": 7,
+    "ast": 7,
+    "score": 101,
+    "against": 97,
+    "game": "401910137"
+   },
+   {
+    "name": "Luka Doncic",
+    "espn": "3945274",
+    "tm": "LAL",
+    "opp": "MIN",
+    "points": 42,
+    "reb": 8,
+    "ast": 11,
+    "score": 131,
+    "against": 116,
+    "game": "401910142"
+   }
+  ],
+  "reb": [
+   {
+    "name": "Domantas Sabonis",
+    "espn": "3155942",
+    "tm": "SAC",
+    "opp": "NO",
+    "points": 22,
+    "reb": 19,
+    "ast": 3,
+    "score": 123,
+    "against": 112,
+    "game": "401910143"
+   },
+   {
+    "name": "Karl-Anthony Towns",
+    "espn": "3136195",
+    "tm": "NY",
+    "opp": "WSH",
+    "points": 23,
+    "reb": 15,
+    "ast": 4,
+    "score": 105,
+    "against": 108,
+    "game": "401910135"
+   }
+  ],
+  "ast": [
+   {
+    "name": "Jayson Tatum",
+    "espn": "4065648",
+    "tm": "BOS",
+    "opp": "UTAH",
+    "points": 35,
+    "reb": 6,
+    "ast": 11,
+    "score": 144,
+    "against": 129,
+    "game": "401910136"
+   },
+   {
+    "name": "Luka Doncic",
+    "espn": "3945274",
+    "tm": "LAL",
+    "opp": "MIN",
+    "points": 42,
+    "reb": 8,
+    "ast": 11,
+    "score": 131,
+    "against": 116,
+    "game": "401910142"
+   }
+  ]
+ },
+ "2026-12-19": {
+  "points": [
+   {
+    "name": "Cooper Flagg",
+    "espn": "5041939",
+    "tm": "DAL",
+    "opp": "CHI",
+    "points": 48,
+    "reb": 7,
+    "ast": 8,
+    "score": 128,
+    "against": 107,
+    "game": "401910147"
+   },
+   {
+    "name": "Ja Morant",
+    "espn": "4279888",
+    "tm": "POR",
+    "opp": "CHA",
+    "points": 31,
+    "reb": 3,
+    "ast": 7,
+    "score": 119,
+    "against": 108,
+    "game": "401910145"
+   }
+  ],
+  "reb": [
+   {
+    "name": "Walker Kessler",
+    "espn": "4433136",
+    "tm": "LAL",
+    "opp": "DEN",
+    "points": 12,
+    "reb": 13,
+    "ast": 0,
+    "score": 114,
+    "against": 106,
+    "game": "401910148"
+   },
+   {
+    "name": "Deni Avdija",
+    "espn": "4683021",
+    "tm": "POR",
+    "opp": "CHA",
+    "points": 16,
+    "reb": 12,
+    "ast": 9,
+    "score": 119,
+    "against": 108,
+    "game": "401910145"
+   }
+  ],
+  "ast": [
+   {
+    "name": "Jamal Murray",
+    "espn": "3936299",
+    "tm": "DEN",
+    "opp": "LAL",
+    "points": 29,
+    "reb": 7,
+    "ast": 10,
+    "score": 106,
+    "against": 114,
+    "game": "401910148"
+   },
+   {
+    "name": "Deni Avdija",
+    "espn": "4683021",
+    "tm": "POR",
+    "opp": "CHA",
+    "points": 16,
+    "reb": 12,
+    "ast": 9,
+    "score": 119,
+    "against": 108,
+    "game": "401910145"
+   }
+  ]
+ },
+ "2026-12-20": {
+  "points": [
+   {
+    "name": "Devin Booker",
+    "espn": "3136193",
+    "tm": "PHX",
+    "opp": "MEM",
+    "points": 35,
+    "reb": 9,
+    "ast": 5,
+    "score": 105,
+    "against": 96,
+    "game": "401910151"
+   },
+   {
+    "name": "Jayson Tatum",
+    "espn": "4065648",
+    "tm": "BOS",
+    "opp": "DET",
+    "points": 35,
+    "reb": 9,
+    "ast": 4,
+    "score": 118,
+    "against": 115,
+    "game": "401910156"
+   }
+  ],
+  "reb": [
+   {
+    "name": "Isaiah Hartenstein",
+    "espn": "4222252",
+    "tm": "OKC",
+    "opp": "ATL",
+    "points": 10,
+    "reb": 16,
+    "ast": 3,
+    "score": 120,
+    "against": 110,
+    "game": "401910154"
+   },
+   {
+    "name": "Domantas Sabonis",
+    "espn": "3155942",
+    "tm": "SAC",
+    "opp": "MIA",
+    "points": 20,
+    "reb": 15,
+    "ast": 4,
+    "score": 107,
+    "against": 119,
+    "game": "401910153"
+   }
+  ],
+  "ast": [
+   {
+    "name": "Darius Garland",
+    "espn": "4396907",
+    "tm": "LAC",
+    "opp": "IND",
+    "points": 18,
+    "reb": 3,
+    "ast": 13,
+    "score": 124,
+    "against": 132,
+    "game": "401910158"
+   },
+   {
+    "name": "Keyonte George",
+    "espn": "4433627",
+    "tm": "UTAH",
+    "opp": "CLE",
+    "points": 21,
+    "reb": 6,
+    "ast": 12,
+    "score": 115,
+    "against": 119,
+    "game": "401910152"
+   }
+  ]
+ },
+ "2026-12-21": {
+  "points": [
+   {
+    "name": "Norman Powell",
+    "espn": "2595516",
+    "tm": "CHI",
+    "opp": "MIA",
+    "points": 40,
+    "reb": 2,
+    "ast": 3,
+    "score": 122,
+    "against": 128,
+    "game": "401910163"
+   },
+   {
+    "name": "Devin Booker",
+    "espn": "3136193",
+    "tm": "PHX",
+    "opp": "MIN",
+    "points": 40,
+    "reb": 4,
+    "ast": 7,
+    "score": 119,
+    "against": 113,
+    "game": "401910164"
+   }
+  ],
+  "reb": [
+   {
+    "name": "Walker Kessler",
+    "espn": "4433136",
+    "tm": "LAL",
+    "opp": "IND",
+    "points": 17,
+    "reb": 20,
+    "ast": 3,
+    "score": 109,
+    "against": 108,
+    "game": "401910167"
+   },
+   {
+    "name": "Karl-Anthony Towns",
+    "espn": "3136195",
+    "tm": "NY",
+    "opp": "CLE",
+    "points": 22,
+    "reb": 19,
+    "ast": 6,
+    "score": 100,
+    "against": 107,
+    "game": "401910160"
+   }
+  ],
+  "ast": [
+   {
+    "name": "Josh Giddey",
+    "espn": "4871145",
+    "tm": "CHI",
+    "opp": "MIA",
+    "points": 14,
+    "reb": 10,
+    "ast": 14,
+    "score": 122,
+    "against": 128,
+    "game": "401910163"
+   },
+   {
+    "name": "Nikola Jokic",
+    "espn": "3112335",
+    "tm": "DEN",
+    "opp": "LAC",
+    "points": 13,
+    "reb": 8,
+    "ast": 12,
+    "score": 126,
+    "against": 88,
+    "game": "401910168"
+   }
+  ]
+ }
 };
